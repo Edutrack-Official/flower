@@ -13,7 +13,7 @@ export function AuthLayout({ children, wide }: { children: ReactNode; wide?: boo
         <span aria-hidden className="pointer-events-none absolute -bottom-64 -right-28 h-[32rem] w-[32rem] rounded-full bg-primary/[0.08]" />
         <div className="relative flex flex-col items-center text-center">
           <LogoMark size={120} className="rounded-3xl shadow-drawer" />
-          <span className="mt-8 text-5xl font-extrabold tracking-tight text-on-surface">FlowerApp</span>
+          <span className="mt-8 text-5xl font-extrabold tracking-tight text-on-surface">BPPS Flower App</span>
           <span className="mt-4 text-sm font-medium uppercase tracking-[0.35em] text-on-surface-variant">
             Buy&nbsp;·&nbsp;Sell&nbsp;·&nbsp;Settle
           </span>

@@ -65,7 +65,7 @@ function createApp() {
 
 if (require.main === module) {
   const port = Number(process.env.PORT) || 7095;
-  createApp().listen(port, () => console.log(`FlowerApp listening on http://localhost:${port}`));
+  createApp().listen(port, () => console.log(`BPPS Flower App listening on http://localhost:${port}`));
 }
 
 module.exports = { createApp };

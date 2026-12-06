@@ -1,6 +1,6 @@
 import { clsx } from "@/lib/clsx";
 
-export const APP_NAME = "FlowerApp";
+export const APP_NAME = "BPPS Flower App";
 
 /** A five-petal flower on a rose tile. Same artwork as `public/favicon.svg`. */
 export function LogoMark({ size = 32, className }: { size?: number; className?: string }) {

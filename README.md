@@ -1,4 +1,4 @@
-# FlowerApp
+# BPPS Flower App
 
 A small trading ERP for a flower wholesale business: customers (often collecting by lorry), vendors, products, sales orders, purchases, payments, expenses, and the dashboard and reports that come out of them. It is admin-only: there is no customer login.
 
