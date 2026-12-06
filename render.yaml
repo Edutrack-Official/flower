@@ -1,0 +1,33 @@
+# Render Blueprint: one web service runs the API (/api) and serves the web app.
+# New → Blueprint in the Render dashboard, pick this repo. Secrets marked
+# `sync: false` are asked for when the Blueprint is created.
+services:
+  - type: web
+    name: flowerapp
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: MONGO_URI
+        sync: false
+      - key: DATABASE_NAME
+        value: flowerapp
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: BREVO_API_KEY
+        sync: false
+      - key: BREVO_FROM_EMAIL
+        sync: false
+      - key: BREVO_FROM_NAME
+        value: FlowerApp
+      - key: APP_NAME
+        value: FlowerApp
+      - key: OTP_DEV_ECHO
+        value: "false"

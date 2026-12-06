@@ -1,0 +1,11 @@
+{
+  "name": "flowerapp",
+  "private": true,
+  "description": "FlowerApp: one Node server (flower_backend) serving the API and the built web app (flower_web).",
+  "engines": { "node": ">=20.12" },
+  "scripts": {
+    "install:all": "npm ci --prefix flower_backend --omit=dev && npm ci --prefix flower_web --include=dev",
+    "build": "npm run install:all && npm run build --prefix flower_web",
+    "start": "node flower_backend/server.js"
+  }
+}
