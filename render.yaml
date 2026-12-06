@@ -21,13 +21,3 @@ services:
         generateValue: true
       - key: JWT_REFRESH_SECRET
         generateValue: true
-      - key: BREVO_API_KEY
-        sync: false
-      - key: BREVO_FROM_EMAIL
-        sync: false
-      - key: BREVO_FROM_NAME
-        value: FlowerApp
-      - key: APP_NAME
-        value: FlowerApp
-      - key: OTP_DEV_ECHO
-        value: "false"

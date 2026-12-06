@@ -6,12 +6,10 @@
 const path = require('path');
 const ROOT = path.join(__dirname, '..');
 
-// Set first: it stops server.js loading .env (the real database and mail key).
+// Set first: it stops server.js loading .env (the real database).
 process.env.NODE_ENV = 'test';
 process.env.JWT_SECRET = 'test-secret';
 process.env.JWT_REFRESH_SECRET = 'test-refresh';
-process.env.OTP_DEV_ECHO = 'true';
-delete process.env.BREVO_API_KEY;
 
 let passes = 0;
 let failures = 0;

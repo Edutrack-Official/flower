@@ -14,16 +14,6 @@ const { ObjectId } = Schema.Types;
  * only while nothing refers to them.
  */
 
-const otpSchema = new Schema(
-  {
-    otpHash: { type: String, default: null },
-    expiresAt: { type: Date, default: null },
-    attempts: { type: Number, default: 0 },
-    sentAt: { type: Date, default: null }
-  },
-  { _id: false }
-);
-
 const voidSchema = new Schema(
   {
     at: Date,
@@ -43,8 +33,7 @@ const userSchema = new Schema(
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     passwordHash: { type: String, required: true },
     role: { type: String, enum: ['admin'], default: 'admin' },
-    isActive: { type: Boolean, default: true },
-    passwordReset: { type: otpSchema, default: () => ({}) }
+    isActive: { type: Boolean, default: true }
   },
   { timestamps: true }
 );

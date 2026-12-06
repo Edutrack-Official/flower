@@ -1,25 +1,14 @@
-const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { User } = require('../models');
 const { httpError } = require('../utils/http');
-const { sendCodeEmail, devEcho } = require('../utils/email');
 const { signAccessToken, signRefreshToken } = require('../middleware/auth');
 
 /**
- * Sign-in and password reset. Accounts are created with
- * `npm run create:admin`; there is no public sign-up.
- *
- * Reset codes: six digits from a real random source, only a hash stored,
- * emailed, expired after 10 minutes and burnt after 5 wrong tries.
+ * Sign-in and the signed-in account. Accounts are created with
+ * `npm run create:admin`; there is no public sign-up. A forgotten password is
+ * reset by running the same script again with the same email.
  */
-
-const OTP_TTL_MS = 10 * 60 * 1000;
-const OTP_MAX_ATTEMPTS = 5;
-const RESEND_COOLDOWN_MS = 30 * 1000;
-
-const generateOtp = () => String(crypto.randomInt(0, 1000000)).padStart(6, '0');
-const hashOtp = (otp) => crypto.createHash('sha256').update(String(otp)).digest('hex');
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const MOBILE = /^(?:\+?91[-\s]?)?[6-9]\d{9}$/;
@@ -62,77 +51,6 @@ async function refresh({ refreshToken }) {
   return { accessToken: signAccessToken(user), user: publicUser(user) };
 }
 
-/* ----------------------------------------------------------- password reset */
-
-async function forgotPassword({ email }) {
-  const email_ = normEmail(email);
-  if (!email_) throw httpError(400, 'Email is required');
-  const user = await User.findOne({ email: email_ });
-  // Only staff have accounts, so saying "not registered" helps more than it leaks.
-  if (!user) throw httpError(404, 'No account is registered with that email address.');
-
-  const sentAt = user.passwordReset && user.passwordReset.sentAt;
-  if (sentAt && Date.now() - sentAt.getTime() < RESEND_COOLDOWN_MS) {
-    throw httpError(429, 'A code was sent a moment ago. Please wait 30 seconds before asking again.');
-  }
-  const otp = generateOtp();
-  await User.updateOne(
-    { _id: user._id },
-    {
-      $set: {
-        'passwordReset.otpHash': hashOtp(otp),
-        'passwordReset.expiresAt': new Date(Date.now() + OTP_TTL_MS),
-        'passwordReset.attempts': 0,
-        'passwordReset.sentAt': new Date()
-      }
-    }
-  );
-  await sendCodeEmail({ toEmail: user.email, name: user.name, otp, minutes: OTP_TTL_MS / 60000, purpose: 'reset' });
-  return { message: 'A reset code has been sent to your email.', ...(devEcho() ? { devOtp: otp } : {}) };
-}
-
-/** Every failure gives the same message, so a guesser learns nothing. */
-async function consumeCode(email, otp, { spend }) {
-  const invalid = () => httpError(400, 'That code is not right or has expired.');
-  if (!email || !otp) throw invalid();
-
-  const user = await User.findOne({ email: normEmail(email) });
-  const slot = user && user.passwordReset;
-  if (!slot || !slot.otpHash) throw invalid();
-
-  if (!slot.expiresAt || slot.expiresAt.getTime() < Date.now() || (slot.attempts || 0) >= OTP_MAX_ATTEMPTS) {
-    await User.updateOne({ _id: user._id }, { $set: { 'passwordReset.otpHash': null } });
-    throw invalid();
-  }
-
-  const supplied = hashOtp(String(otp).trim());
-  if (!crypto.timingSafeEqual(Buffer.from(supplied), Buffer.from(String(slot.otpHash)))) {
-    await User.updateOne({ _id: user._id }, { $inc: { 'passwordReset.attempts': 1 } });
-    throw invalid();
-  }
-
-  if (spend) {
-    await User.updateOne(
-      { _id: user._id },
-      { $set: { 'passwordReset.otpHash': null, 'passwordReset.expiresAt': null, 'passwordReset.attempts': 0 } }
-    );
-  }
-  return user;
-}
-
-async function verifyResetOtp({ email, otp }) {
-  await consumeCode(email, otp, { spend: false });
-  return { valid: true };
-}
-
-async function resetPassword({ email, otp, password }) {
-  assertPassword(password);
-  const user = await consumeCode(email, otp, { spend: true });
-  user.passwordHash = await bcrypt.hash(String(password), 10);
-  await user.save();
-  return { message: 'Password reset successful' };
-}
-
 /* ---------------------------------------------------------------- account */
 
 async function changePassword(user, { currentPassword, newPassword }) {
@@ -158,9 +76,6 @@ async function updateProfile(user, { name, mobile }) {
 module.exports = {
   login,
   refresh,
-  forgotPassword,
-  verifyResetOtp,
-  resetPassword,
   changePassword,
   updateProfile,
   publicUser,

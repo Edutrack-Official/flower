@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { apiError } from "@/api/client";
 import { Button, Field, Icon, Input } from "@/components/ui";
@@ -84,12 +84,6 @@ export function LoginPage() {
               </button>
             </div>
           </Field>
-
-          <div className="flex justify-end">
-            <Link to="/forgot-password" className="text-body-main font-semibold text-primary hover:underline">
-              Forgot password?
-            </Link>
-          </div>
 
           {error && (
             <div role="alert" className="flex items-start gap-2 rounded-lg border border-error/30 bg-error-container px-4 py-3">

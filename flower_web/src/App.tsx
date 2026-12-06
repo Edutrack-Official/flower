@@ -3,7 +3,6 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { AppShell } from "@/components/layout/AppShell";
 import { LoginPage } from "@/pages/auth/LoginPage";
-import { ForgotPasswordPage } from "@/pages/auth/ForgotPasswordPage";
 import { DashboardPage } from "@/pages/DashboardPage";
 import { CustomersPage, VendorsPage } from "@/pages/PartiesPage";
 import { ProductsPage } from "@/pages/ProductsPage";
@@ -32,7 +31,6 @@ export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<PublicOnly><LoginPage /></PublicOnly>} />
-      <Route path="/forgot-password" element={<PublicOnly><ForgotPasswordPage /></PublicOnly>} />
 
       <Route path="/" element={<RequireUser><AppShell /></RequireUser>}>
         <Route index element={<DashboardPage />} />

@@ -23,10 +23,8 @@ const day = (offset = 0) => new Date(Date.now() + 5.5 * 3600000 + offset * 86400
   const anon = await call('dashboard', {});
   check('signed-out request refused', anon.status === 401, anon.body);
 
-  const forgot = await call('authForgotPassword', { body: { email: 'admin@test.in' } });
-  check('reset code issued', forgot.status === 200 && /^\d{6}$/.test(forgot.body.devOtp), forgot.body);
-  const reset = await call('authResetPassword', { body: { email: 'admin@test.in', otp: forgot.body.devOtp, password: 'newpass123' } });
-  check('password reset with code', reset.status === 200, reset.body);
+  const changed = await call('authChangePassword', { token: A, body: { currentPassword: 'admin1234', newPassword: 'newpass123' } });
+  check('password changed', changed.status === 200, changed.body);
   const relog = await call('authLogin', { body: { email: 'admin@test.in', password: 'newpass123' } });
   check('signs in with new password', relog.status === 200, relog.body);
 
